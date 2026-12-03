@@ -45,16 +45,16 @@ component FieldsSettings() {
 
   action AddKind() {
     UnitOfWork.Mark("Add a kind of shoot");
-    var made = new ShootKind { Name = "New kind", Key = FreeKey("new-kind", kinds.Select(k => k.Key).ToList()),
+    var made = new ShootKind { Name = "New kind", Key = CustomField.FreeKey("new-kind", kinds.Select(k => k.Key).ToList()),
                                Position = kinds.Count, IsDefault = kinds.Count == 0 };
     freshKind = made.Id;
   }
-  CustomField AddBookingField(FieldDraft d) => FillField(new BookingField(), d, bookingFields.Count);
+  CustomField AddBookingField(FieldDraft d) => new BookingField().Fill(d, bookingFields.Count);
   // The studio's own rule, which the kit's dialog does not know: a client field may not ask for a card number. Thrown,
   // so the kit's "Add a field" dialog shows it and stays open.
   CustomField AddClientField(FieldDraft d) {
     if (d.Name.ToLower().Contains("card")) { throw new ValidationException("The studio never keeps card details."); }
-    return FillField(new ClientField(), d, clientFields.Count);
+    return new ClientField().Fill(d, clientFields.Count);
   }
   action MakeDefault(ShootKind kind) {
     UnitOfWork.Mark("Make " + kind.Name + " the default");

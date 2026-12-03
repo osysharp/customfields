@@ -1,0 +1,7 @@
+namespace Osysharp.CustomFields;
+
+/// One answer to one field — what a form sends, and what a record holds.
+public class FieldAnswer {
+  public Guid Field;
+  public string Value = "";
+}

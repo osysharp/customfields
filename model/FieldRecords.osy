@@ -1,0 +1,34 @@
+namespace Osysharp.CustomFields;
+
+/// ONE KIND OF RECORD'S ANSWERS, said in two functions: which record an answer is on (`v => v.Guest`) and a new answer
+/// on a record (`g => new GuestFieldValue { Guest = g }`). An app derives one per kind of record and hands them to the
+/// constructor; the derived class is what `App.Implementations<IFieldRecords>()` finds.
+///
+/// ⚑ THE READS ARE ORDINARY QUERIES OVER THE APP'S OWN TYPES. `TValue.FirstOrDefault(…)` reads the app's value table
+///   (the compiler writes one copy of this class per use, with `TValue` as the app's type), and `recordOf(v)` inside it
+///   is put into the SQL in place of the call — `v.Guest.Id == @record` — so an answer is found with one statement,
+///   under the app's own rules on its value type.
+/// ⚑ No history and no events: `LastChangedBy` answers "Someone" and `Changed` does nothing. A record that keeps a
+///   history implements `IFieldRecords` itself.
+public class FieldRecords<TField, TValue, TRecord> : IFieldRecords where TField : CustomField where TValue : FieldValue {
+  /// The record an answer is on — `v => v.Guest`.
+  public Func<TValue, TRecord> RecordOf;
+  /// A new answer on a record, of the app's own type — `g => new GuestFieldValue { Guest = g }`.
+  public Func<TRecord, TValue> AnswerOn;
+
+  public FieldRecords(Func<TValue, TRecord> recordOf, Func<TRecord, TValue> answerOn) {
+    RecordOf = recordOf;
+    AnswerOn = answerOn;
+  }
+
+  public bool Holds(CustomField field) => field is TField;
+  public FieldValue? AnswerOf(Guid record, CustomField field) =>
+    TValue.FirstOrDefault(v => RecordOf(v).Id == record && v.Field == field);
+  public FieldValue NewAnswer(Guid record, CustomField field) {
+    var answer = AnswerOn(TRecord.Single(r => r.Id == record));
+    answer.Field = field;
+    return answer;
+  }
+  public string LastChangedBy(Guid record) => "Someone";
+  public void Changed(Guid record, CustomField field, string before, string after) { }
+}

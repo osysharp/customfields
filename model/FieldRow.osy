@@ -1,0 +1,38 @@
+namespace Osysharp.CustomFields;
+
+using Osysharp.Ui;
+
+/// ONE FIELD ON A RECORD — its name over its answer; pressing it edits it in the control its kind wants, and Save writes
+/// it (`CustomField.SetValue`, with the answer the page showed, so a colleague's change in between is refused by name). A retired
+/// field shows its answer and is not pressable; so does every field when `readOnly`.
+[Composable]
+public component FieldRow(Guid record, FieldSpec f, string value, bool readOnly = false) {
+  bool editing = false;
+  string draft = "";
+  string problem = "";
+  action Edit() { editing = true; draft = value; problem = ""; }
+  action Cancel() { editing = false; problem = ""; }
+  action Save() {
+    problem = Answering.AnswerProblem(f, draft);
+    if (problem != "") { return; }
+    try { CustomField.SetValue(record, f.Id, draft, value); editing = false; }
+    catch (Exception ex) { problem = ex.Message; }
+  }
+  render {
+    if (editing) {
+      Stack(gap: 2, p: 2, mx: "-8px", rounded: Radius.Md, bg: Colors.Sunken, animation: KitArrive, label: "Editing " + f.Name) {
+        Question(f, value: draft, optional: true, error: problem, onEnter: Save);
+        Row(gap: 1, justify: Justify.End) {
+          Button("Cancel", onPress: Cancel, tone: Tone.Ghost, size: Size.Sm);
+          Button("Save", onPress: Save, tone: Tone.Primary, size: Size.Sm, announceAs: "Save " + f.Name);
+        }
+      }
+    } else if (f.Active && !readOnly) {
+      Pressable(onClick: Edit, label: "Edit " + f.Name, px: 2, py: 1, mx: "-8px", rounded: Radius.Md, transition: Motion.Fast) {
+        FieldAnswerLines(f, value);
+      }
+    } else {
+      Box(px: 2, py: 1, mx: "-8px") { FieldAnswerLines(f, value); }
+    }
+  }
+}

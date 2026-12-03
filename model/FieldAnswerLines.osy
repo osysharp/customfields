@@ -1,0 +1,18 @@
+namespace Osysharp.CustomFields;
+
+using Osysharp.Ui;
+
+/// A field's name over its answer — "Not answered" when there is none; a retired field says so.
+[Composable]
+public component FieldAnswerLines(FieldSpec f, string value) {
+  render {
+    Stack(gap: 0, minW: "0", align: Align.Start) {
+      Row(gap: 2, align: Align.Center) {
+        Text(f.Name, fontSize: FontSize.Caption, color: Colors.TextMuted);
+        if (!f.Active) { Badge("Retired", tone: Tone.Ghost); }
+      }
+      if (value == "") { Text("Not answered", fontSize: FontSize.Label, color: Colors.TextMuted); }
+      else { Text(Answering.ShownAnswer(f.Kind, value), fontSize: FontSize.Label); }
+    }
+  }
+}

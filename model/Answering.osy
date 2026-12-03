@@ -1,0 +1,157 @@
+namespace Osysharp.CustomFields;
+
+using Osysharp.Ui;
+
+/// Answering a record's custom fields: what an answer may be, how it is written and read back, and which of a form's
+/// questions are asked.
+public static class Answering {
+  /// The most options drawn as buttons; a longer list is a menu.
+  public const int MaxChips = 8;
+
+  // ── on a form a person fills ─────────────────────────────────────────────────────────────────────────────────────────
+
+  /// One place per field a form asks, in the order they come — what a page's answers are kept by, so choosing another
+  /// form keeps an answer to a question both ask.
+  public static List<Guid> SlotsOf(List<FieldSpec> asked) {
+    var slots = new List<Guid>();
+    foreach (var x in asked) { if (!slots.Contains(x.Id)) { slots.Add(x.Id); } }
+    return slots;
+  }
+
+  /// `values` with an empty answer in every place up to `count` — the ones already given kept.
+  public static List<string> Padded(List<string> values, int count) {
+    var next = values.ToList();
+    while (next.Count < count) { next.Add(""); }
+    return next;
+  }
+
+  /// The answer kept in `field`'s place, or "".
+  public static string InSlot(List<Guid> slots, List<string> values, Guid field) {
+    var at = slots.IndexOf(field);
+    return at >= 0 && at < values.Count ? values[at] : "";
+  }
+
+  /// What a form's questions send: each field on it with its answer (an empty answer is no answer).
+  public static List<FieldAnswer> AnswersBySlot(List<FieldSpec> onForm, List<Guid> slots, List<string> values) {
+    return onForm.Select(x => new FieldAnswer { Field = x.Id, Value = InSlot(slots, values, x.Id) }).ToList();
+  }
+
+  /// What is wrong with the answer to `x`, as the form shows it under the question once somebody tried to send it.
+  public static string SlotProblem(FieldSpec x, List<Guid> slots, List<string> values, bool outside) {
+    var v = InSlot(slots, values, x.Id);
+    if (v.Trim() == "") { return outside && x.Required ? "Needs an answer." : ""; }
+    return AnswerProblem(x, v);
+  }
+
+  /// The shapes an answer is kept in, by kind — read by the answer's invariants (below) and by `AnswerProblem`, so the
+  /// rule and the words that explain it cannot drift apart.
+  public const string NumberShape = "^-?[0-9]+([.][0-9]+)?$";
+
+  public const string DayShape = "^[0-9]{4}-[0-9]{2}-[0-9]{2}$";
+
+  /// A form's key: lower-case words joined by hyphens.
+  public const string KeyShape = "^[a-z0-9]+(-[a-z0-9]+)*$";
+
+  /// Every field on every form, in each form's order — ONE read, for a page or the server; only `form`'s when it is given.
+  [SuppressWarning("cost-unbounded-read")]   // every field on every form — the app's form configuration, read once for a page
+  public static List<FieldSpec> Questions(Guid? form = null) {
+    return FormField.Where(x => form == null || x.Form.Id == form).OrderBy(x => x.Position).ThenBy(x => x.Field.Position)
+      .Select(x => new FieldSpec { Id = x.Field.Id, Name = x.Field.Name, Kind = x.Field.Kind, Options = x.Field.Options,
+                                   Hint = x.Field.Hint, Public = x.Field.Public, Required = x.Field.Required,
+                                   Active = x.Field.Active, Form = x.Form.Id, Position = x.Position,
+                                   ShowWhen = x.ShowWhen.Id, ShowValue = x.ShowValue })
+      .ToList();
+  }
+
+  // ── the rule, both sides ─────────────────────────────────────────────────────────────────────────────────────────────
+
+  /// The options of a choice, one per line.
+  public static List<string> OptionsIn(string options) {
+    return options.Split("\n").Select(o => o.Trim()).Where(o => o != "").ToList();
+  }
+
+  /// Two answers that mean the same — "Mail" and "mail ".
+  // Either may be null: an answer nobody has given yet is the empty answer.
+  public static bool SameAnswer(string? a, string? b) => (a ?? "").Trim().ToLower() == (b ?? "").Trim().ToLower();
+
+  /// The answer given to `field`, or "".
+  public static string AnswerTo(List<FieldAnswer> answers, Guid field) {
+    foreach (var a in answers) { if (a.Field == field) { return a.Value; } }
+    return "";
+  }
+
+  /// The fields of a form that show, in its order, given the answers so far. A field with a condition shows only when the
+  /// field it names is itself shown (so: earlier on the form) AND answered with the condition's value — so a condition on
+  /// a later field, on a field not on the form, on a retired field or (for an outside person) on a team-only field never
+  /// shows what it guards. A retired field is never asked. `outside`: only what an outside person is asked.
+  public static List<Guid> ShownFields(List<FieldSpec> onForm, List<FieldAnswer> answers, bool outside) {
+    var shown = new List<Guid>();
+    foreach (var x in onForm) {
+      if (!x.Active) { continue; }
+      if (outside && !x.Public) { continue; }
+      if (x.ShowWhen != null) {
+        if (!shown.Contains(x.ShowWhen.Value)) { continue; }
+        if (!SameAnswer(AnswerTo(answers, x.ShowWhen.Value), x.ShowValue)) { continue; }
+      }
+      shown.Add(x.Id);
+    }
+    return shown;
+  }
+
+  /// A day written "2026-10-02", or none when it is not one.
+  private static DateOnly? DayOf(string written) {
+    var v = written.Trim();
+    if (v.Length != 10 || v.Substring(4, 1) != "-" || v.Substring(7, 1) != "-") { return null; }
+    // One statement per part, so each `out var` is read only after the statement that assigns it.
+    if (!int.TryParse(v.Substring(0, 4), out var year)) { return null; }
+    if (!int.TryParse(v.Substring(5, 2), out var month)) { return null; }
+    if (!int.TryParse(v.Substring(8, 2), out var day)) { return null; }
+    if (year < 1 || month < 1 || month > 12 || day < 1) { return null; }
+    var days = month == 2 ? ((year % 4 == 0 && year % 100 != 0) || year % 400 == 0 ? 29 : 28)
+      : (month == 4 || month == 6 || month == 9 || month == 11 ? 30 : 31);
+    if (day > days) { return null; }
+    return new DateOnly(year, month, day);
+  }
+
+  /// What is wrong with `value` as an answer to `f`, in a sentence that names the field — "" when nothing is. An empty
+  /// answer is not wrong here; whether one is allowed is the form's question (`FieldForm.Checked`).
+  public static string AnswerProblem(FieldSpec f, string value) {
+    var v = value.Trim();
+    if (v == "") { return ""; }
+    if (v.Length > 1000) { return f.Name + " is too long — keep it under 1,000 characters."; }
+    if (f.Kind == FieldKind.Number && !Regex.IsMatch(v, NumberShape)) { return f.Name + " takes a number, like 42 or 3.5."; }
+    if (f.Kind == FieldKind.Date && DayOf(v) == null) { return f.Name + " takes a date, like 2026-10-02."; }
+    if (f.Kind == FieldKind.YesNo && !SameAnswer(v, "yes") && !SameAnswer(v, "no")) { return f.Name + " is yes or no."; }
+    if (f.Kind == FieldKind.Choice && !OptionsIn(f.Options).Any(o => SameAnswer(o, v))) {
+      return f.Name + " is one of: " + string.Join(", ", OptionsIn(f.Options)) + ".";
+    }
+    return "";
+  }
+
+  /// An answer as it is kept: a choice's own option, "yes"/"no", a number or a text as written (trimmed), a day as
+  /// "2026-10-02". Call it on an answer `AnswerProblem` passed.
+  public static string Normalised(FieldSpec f, string value) {
+    var v = value.Trim();
+    if (v == "") { return ""; }
+    if (f.Kind == FieldKind.Choice) {
+      foreach (var o in OptionsIn(f.Options)) { if (SameAnswer(o, v)) { return o; } }
+    }
+    if (f.Kind == FieldKind.YesNo) { return v.ToLower(); }
+    if (f.Kind == FieldKind.Date) {
+      var d = DayOf(v);
+      if (d != null) { return d.Value.ToString("yyyy-MM-dd"); }
+    }
+    return v;
+  }
+
+  /// An answer as a person reads it — "Yes", "2 Oct 2026", the option; "" for none.
+  public static string ShownAnswer(FieldKind kind, string value) {
+    if (value == "") { return ""; }
+    if (kind == FieldKind.YesNo) { return SameAnswer(value, "yes") ? "Yes" : (SameAnswer(value, "no") ? "No" : value); }
+    if (kind == FieldKind.Date) {
+      var d = DayOf(value);
+      if (d != null) { return d.Value.ToString("d MMM yyyy"); }
+    }
+    return value;
+  }
+}

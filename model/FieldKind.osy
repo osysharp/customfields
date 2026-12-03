@@ -1,0 +1,11 @@
+namespace Osysharp.CustomFields;
+
+// ⚠ Appended, never inserted: an enum is stored by position.
+/// What a field takes.
+public enum FieldKind {
+  [Label("Text")] Text,
+  [Label("Number")] Number,
+  [Label("Yes or no")] YesNo,
+  [Label("One of a list")] Choice,
+  [Label("Date")] Date,
+}

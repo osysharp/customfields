@@ -1,0 +1,145 @@
+namespace Osysharp.CustomFields;
+
+using Osysharp.Ui;
+
+// DEFINING FIELDS AND FORMS — the sections an app puts on its settings page, one per kind of record: the fields (each
+// with its kind, options, hint and whether outside people are asked), and the forms that ask them, each field on a form
+// with the one condition it is shown on.
+//
+// ⚑ NOTHING HERE DELETES AN ANSWER. A field is RETIRED, never deleted: it stops being asked and edited, and every record
+//   keeps what it said, shown as retired. Taking a field off a form takes the question away, not the answers. A field's
+//   kind is fixed once saved — the page says so instead of offering a menu that would be refused.
+// ⚑ NOTHING IS SAVED UNTIL SAVE: the sections edit rows in the page's unit of work, and the app's settings page puts its
+//   one `SaveBar` under them.
+
+/// THE FIELDS OF ONE KIND OF RECORD — each with its kind and who is asked, how many records answered it, moved up and
+/// down, edited in a dialog, retired and brought back. "Add a field" fills in a `FieldDraft` and hands it to `add`, the
+/// app's method that makes one of its own type and answers it
+/// (`CustomField AddCompanyField(FieldDraft d) => new CompanyField().Fill(d, companyFields.Count);`) — kept, like
+/// every change here, on the page's Save. A field the app refuses (it throws) leaves the dialog open with the app's own
+/// words; the one it makes is marked "Added" on the list. `record`/`records`: the record in the app's words
+/// ("ticket", "tickets"). `publicLabel`: the checkbox that asks outside people ("Ask the customer on the help page") —
+/// none: these fields are always the team's. `nameHint`: what the name is used for, under its box.
+[Composable]
+public component FieldListSection(CustomField[] fields, Func<FieldDraft, CustomField> add, List<FieldUse> used,
+                                  string title = "Fields", string description = "", string record = "record",
+                                  string records = "records", string publicLabel = "", string nameHint = "",
+                                  string about = "Something the app asks about a record.") {
+  CustomField? open = null;
+  /// The "Add a field" dialog, and what it has filled in so far.
+  bool adding = false;
+  string newName = "";
+  FieldKind newKind = FieldKind.Text;
+  string newOptions = "";
+  string newHint = "";
+  bool newPublic = false;
+  bool newRequired = false;
+  /// What the app said when it refused the field — its own words, shown in the dialog, which stays open.
+  string addError = "";
+  /// The fields added during this visit — marked "Added" on the list.
+  List<Guid> added = new List<Guid>();
+
+  action StartAdding() {
+    adding = true; newName = ""; newKind = FieldKind.Text; newOptions = ""; newHint = ""; newPublic = false; newRequired = false;
+    addError = "";
+  }
+  action StopAdding() { adding = false; }
+  action Add() {
+    if (CustomField.NameProblem(newName, Guid.Empty, fields) != "" || (newKind == FieldKind.Choice && Answering.OptionsIn(newOptions).Count == 0)) { return; }
+    UnitOfWork.Mark("Add " + newName.Trim());
+    // The app's method makes the field and ANSWERS it — waited for, so a refusal it throws lands in this `catch`, and the
+    // dialog stays open saying why, instead of closing on a field that was never made.
+    try {
+      var made = add(new FieldDraft { Name = newName.Trim(), Kind = newKind, Options = newOptions, Hint = newHint,
+                                      Public = newPublic, Required = newPublic && newRequired });
+      added.Add(made.Id);
+      adding = false;
+    } catch (Exception ex) { addError = ex.Message; }
+  }
+  action EditField(CustomField f) { open = f; }
+  action Done() { open = null; }
+  action MoveField(CustomField f, int by) {
+    var ordered = fields.ToList();
+    var at = ordered.IndexOf(f);
+    var to = at + by;
+    if (at < 0 || to < 0 || to >= ordered.Count) { return; }
+    UnitOfWork.Mark("Move " + f.Name + (by < 0 ? " up" : " down"));
+    ordered.RemoveAt(at);
+    ordered.Insert(to, f);
+    for (var i = 0; i < ordered.Count; i++) { if (ordered[i].Position != i) { ordered[i].Position = i; } }
+  }
+  action Retire(CustomField f) { UnitOfWork.Mark("Retire " + f.Name); f.Active = false; }
+  action BringBack(CustomField f) { UnitOfWork.Mark("Bring back " + f.Name); f.Active = true; }
+
+  render {
+    SettingsSection(title, description: description != "" ? description
+                      : "Every question asked about a " + record + ", in the order it shows them. A field is retired, never deleted: " + records + " keep their answers.") {
+      Stack(gap: 0, role: (fields.Count == 0) ? UiRole.Group : UiRole.List, label: title) {
+        if (fields.Count == 0) {
+          Text("No fields yet. Add the first thing you want to know about a " + record + ".", color: Colors.TextMuted, fontSize: FontSize.Label);
+        }
+        foreach (var f in fields) {
+          Row(gap: 2, align: Align.Center, wrap: Layout.AtLeast(Tablet) ? Wrapping.NoWrap : Wrapping.Wrap, py: 2, borderBW: 1, border: Colors.Border, role: UiRole.ListItem, label: f.Name) {
+            Stack(gap: 0, grow: 1, minW: "0", w: Layout.AtLeast(Tablet) ? "auto" : "100%") {
+              Row(gap: 2, align: Align.Center) {
+                Text(f.Name, fontWeight: FontWeight.Medium, color: f.Active ? Colors.OnSurface : Colors.TextMuted);
+                if (!f.Active) { Badge("Retired", tone: Tone.Ghost); }
+                if (added.Contains(f.Id)) { Badge("Added", tone: Tone.Success); }
+              }
+              Text(f.KindLine(publicLabel != "") + CustomField.UseLine(used, f.Id, record, records),
+                   fontSize: FontSize.Caption, color: Colors.TextMuted);
+            }
+            IconButton("Move " + f.Name + " up", () => MoveField(f, -1), size: Size.Sm, tone: Tone.Ghost, disabled: f.Id == fields.First().Id) { Icon(Icons.ChevronUp, size: 14); }
+            IconButton("Move " + f.Name + " down", () => MoveField(f, 1), size: Size.Sm, tone: Tone.Ghost, disabled: f.Id == fields.Last().Id) { Icon(Icons.ChevronDown, size: 14); }
+            Button("Edit", onPress: () => EditField(f), tone: Tone.Ghost, size: Size.Sm, announceAs: "Edit " + f.Name);
+            // One width for both words, so a retired row's buttons line up with everybody else's.
+            Row(w: "104px", justify: Layout.AtLeast(Tablet) ? Justify.End : Justify.Start) {
+              if (f.Active) { Button("Retire", onPress: () => Retire(f), tone: Tone.Ghost, size: Size.Sm, announceAs: "Retire " + f.Name); }
+              else { Button("Bring back", onPress: () => BringBack(f), tone: Tone.Ghost, size: Size.Sm, announceAs: "Bring back " + f.Name); }
+            }
+          }
+        }
+      }
+      Row { Button("Add a field", onPress: StartAdding, tone: Tone.Ghost, size: Size.Sm, announceAs: "Add a field to " + title); }
+    }
+    if (adding) {
+      Dialog("A new field", onDismiss: StopAdding, subtitle: about) {
+        Field("Name", value: newName, hint: nameHint, error: newName == "" ? "" : CustomField.NameProblem(newName, Guid.Empty, fields));
+        Stack(gap: 1) {
+          Dropdown("Kind", value: newKind);
+          Text("Fixed once saved: " + records + " keep their answers in it.", fontSize: FontSize.Caption, color: Colors.TextMuted);
+        }
+        if (newKind == FieldKind.Choice) { TextAreaField("Options, one per line", value: newOptions, rows: 4); }
+        Field("Hint", value: newHint, placeholder: "Where to find it — shown under the question");
+        if (publicLabel != "") {
+          Checkbox(publicLabel, value: newPublic);
+          if (newPublic) { Checkbox("They must answer it", value: newRequired); }
+        }
+        if (addError != "") { Text(addError, color: Colors.Danger, fontSize: FontSize.Label); }
+        Row(gap: 2, justify: Justify.End) {
+          Button("Cancel", onPress: StopAdding, tone: Tone.Ghost);
+          Button("Add the field", onPress: Add, tone: Tone.Primary,
+                 disabled: CustomField.NameProblem(newName, Guid.Empty, fields) != "" || (newKind == FieldKind.Choice && Answering.OptionsIn(newOptions).Count == 0));
+        }
+      }
+    }
+    if (open != null) {
+      Dialog(open.Name == "" ? "A field" : open.Name, onDismiss: Done, subtitle: about) {
+        Field("Name", value: open.Name, hint: nameHint, error: CustomField.NameProblem(open.Name, open.Id, fields));
+        Stack(gap: 1) {
+          FieldLabel("Kind");
+          Text(open.Kind.Label, fontWeight: FontWeight.Medium);
+          Text("Fixed once saved: " + records + " keep their answers in it. For another kind, retire this field and add a new one.",
+               fontSize: FontSize.Caption, color: Colors.TextMuted);
+        }
+        if (open.Kind == FieldKind.Choice) { TextAreaField("Options, one per line", value: open.Options, rows: 4); }
+        Field("Hint", value: open.Hint, placeholder: "Where to find it — shown under the question");
+        if (publicLabel != "") {
+          Checkbox(publicLabel, value: open.Public);
+          if (open.Public) { Checkbox("They must answer it", value: open.Required); }
+        }
+        Row(justify: Justify.End) { Button("Done", onPress: Done, tone: Tone.Primary, disabled: CustomField.NameProblem(open.Name, open.Id, fields) != ""); }
+      }
+    }
+  }
+}

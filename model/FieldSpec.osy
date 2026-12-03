@@ -1,0 +1,20 @@
+namespace Osysharp.CustomFields;
+
+/// A field as a form asks it — the field's own facts, and where it sits on the form with its condition. A page reads
+/// these as ONE projection (`Answering.Questions`, or its own `Select`), so it holds every fact it draws, and the rules read the
+/// same shape on both sides.
+public class FieldSpec {
+  public Guid Id;
+  public string Name = "";
+  public FieldKind Kind;
+  public string Options = "";
+  public string Hint = "";
+  public bool Public;
+  public bool Required;
+  public bool Active = true;
+  /// The form it is on (none: the field on its own, as a record shows it), its place there, and its condition.
+  public Guid? Form;
+  public int Position;
+  public Guid? ShowWhen;
+  public string ShowValue = "";
+}

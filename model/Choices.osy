@@ -1,0 +1,33 @@
+namespace Osysharp.CustomFields;
+
+using Osysharp.Ui;
+
+/// ONE OF A FEW, as buttons a person presses once — yes or no, a short list. Pressing the chosen one again takes the
+/// answer back (`optional`), so an answer given by mistake is never stuck. A radio group to a screen reader and a test:
+/// `Ui.Click("Yes", within: "Did you see an error?")`.
+[Composable]
+public component Choices(string label, Binding<string> value, List<string> options, bool optional = true) {
+  action Pick(string o) { value = Answering.SameAnswer(value, o) && optional ? "" : o; }
+  render {
+    Stack(gap: 1) {
+      // The caption a kit field draws above its box — the same size and weight, so a form reads as one column — and,
+      // like the boxes' "Optional", a word saying it may be left.
+      Row(gap: 2, align: Align.Baseline) {
+        Text(label, fontSize: FontSize.Label, fontWeight: FontWeight.Medium, color: Colors.TextMuted);
+        if (optional) { Text("Optional", fontSize: FontSize.Caption, color: Colors.TextMuted); }
+      }
+      Row(gap: 2, wrap: Wrapping.Wrap, role: UiRole.RadioGroup, label: label) {
+        foreach (var o in options) {
+          Pressable(onClick: () => Pick(o), role: UiRole.Radio, checked: Answering.SameAnswer(value, o), label: Answering.ShownAnswer(FieldKind.YesNo, o),
+                    h: Length.ControlSm, px: 3, rounded: Radius.Pill, borderW: 1, fontSize: FontSize.Label, transition: Motion.Fast,
+                    border: Answering.SameAnswer(value, o) ? Colors.Primary : Colors.Border,
+                    bg: Answering.SameAnswer(value, o) ? Colors.Primary.Subtle : Colors.Surface,
+                    color: Answering.SameAnswer(value, o) ? Colors.Primary : Colors.OnSurface,
+                    fontWeight: Answering.SameAnswer(value, o) ? FontWeight.Semibold : FontWeight.Regular) {
+            Text(Answering.ShownAnswer(FieldKind.YesNo, o));
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,43 @@
+namespace Osysharp.CustomFields;
+
+using Osysharp.Ui;
+
+/// One field on one form — and, optionally, the one condition it is shown on: "show it when <ShowWhen> is <ShowValue>"
+/// ("Correlation id" when "Did you see an error?" is yes). The condition's field must come EARLIER on the form; one that
+/// is not on it, or is retired, can never be answered, so the field it guards is never shown (`FormField.ConditionProblem` says so).
+///
+/// ⚑ THE APP STATES WHO READS ITS FORMS — `partial entity FormField { security { allow read when IsAnonymous; } }` for a
+///   form a signed-out visitor fills.
+[Unique(Form, Field, "That field is already on the form.")]
+[Authority(Extensible)]
+public entity FormField {
+  [Required] FieldForm Form;
+  [Required] CustomField Field;
+  int Position = 0;
+  CustomField? ShowWhen;
+  [MaxLength(200)] string ShowValue = "";
+  security { allow read, create, update, delete when ManagesFields; }
+
+  /// What a form-field's condition means today — "" when it can be met, else the sentence that says why it never will.
+  /// `onForm`: every field on the same form.
+  public string ConditionProblem(List<FormField> onForm) {
+    if (this.ShowWhen == null) { return ""; }
+    var at = onForm.FirstOrDefault(o => o.Field.Id == this.ShowWhen.Id);
+    if (at == null) { return "Never shown: " + this.ShowWhen.Name + " is not on this form."; }
+    if (at.Position > this.Position || (at.Position == this.Position && onForm.IndexOf(at) > onForm.IndexOf(this))) {
+      return "Never shown: " + this.ShowWhen.Name + " comes after it — move it above.";
+    }
+    if (!this.ShowWhen.Active) { return "Never shown: " + this.ShowWhen.Name + " is retired."; }
+    if (this.ShowValue.Trim() == "") { return "Never shown: say which answer to " + this.ShowWhen.Name + " shows it."; }
+    if (Answering.AnswerProblem(this.ShowWhen.AsSpec(), this.ShowValue) != "") {
+      return "Never shown: “" + this.ShowValue + "” is not an answer " + this.ShowWhen.Name + " takes.";
+    }
+    return "";
+  }
+
+  /// "Shown when Did you see an error? is Yes" — or "Always asked".
+  public string ConditionLine() {
+    if (this.ShowWhen == null) { return "Always asked"; }
+    return "Shown when " + this.ShowWhen.Name + " is " + (this.ShowValue == "" ? "…" : Answering.ShownAnswer(this.ShowWhen.Kind, Answering.Normalised(this.ShowWhen.AsSpec(), this.ShowValue)));
+  }
+}

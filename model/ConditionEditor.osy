@@ -1,0 +1,27 @@
+namespace Osysharp.CustomFields;
+
+using Osysharp.Ui;
+
+/// A form-field's condition: which earlier question shows it, and on which answer — a menu of the answers when the
+/// question has a fixed set (a list, yes or no), a line otherwise.
+[Composable]
+public component ConditionEditor(FormField x, List<CustomField> earlier, Action always) {
+  render {
+    Stack(gap: 2, p: 3, rounded: Radius.Md, bg: Colors.Sunken, animation: KitArrive, label: "Condition of " + x.Field.Name) {
+      if (earlier.Count == 0) {
+        Text("Only a question above it on this form can show it. Move it below the question that should.", fontSize: FontSize.Caption, color: Colors.TextMuted);
+      } else {
+        Row(gap: 3, align: Align.End, wrap: Wrapping.Wrap) {
+          Stack(minW: "200px") {
+            Dropdown("Show it only when", value: x.ShowWhen, options: earlier.ToArray(), placeholder: "Always asked") { f => Text(f.Name); }
+          }
+        }
+        if (x.ShowWhen != null) {
+          // The answer that shows it, in the control the question itself is answered with.
+          Question(x.ShowWhen.AsSpec(), value: x.ShowValue, optional: false, label: "…and its answer is");
+        }
+      }
+      if (x.ShowWhen != null) { Row { Button("Always ask it", onPress: always, tone: Tone.Ghost, size: Size.Sm); } }
+    }
+  }
+}

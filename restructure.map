@@ -1,0 +1,34 @@
+# restructure.map — written by `osy restructure --apply`: old key -> new key, one line per moved declaration.
+# Read by the deploy and by repository checks that key by name. Keep it until the deployed move has passed them.
+Osysharp.CustomFields.AnswerProblem -> Osysharp.CustomFields.Answering.AnswerProblem
+Osysharp.CustomFields.AnswerTo -> Osysharp.CustomFields.Answering.AnswerTo
+Osysharp.CustomFields.AnswersBySlot -> Osysharp.CustomFields.Answering.AnswersBySlot
+Osysharp.CustomFields.Checked -> Osysharp.CustomFields.FieldForm.Checked
+Osysharp.CustomFields.CheckedChange -> Osysharp.CustomFields.CustomField.CheckedChange
+Osysharp.CustomFields.ConditionLine -> Osysharp.CustomFields.FormField.ConditionLine
+Osysharp.CustomFields.ConditionProblem -> Osysharp.CustomFields.FormField.ConditionProblem
+Osysharp.CustomFields.DayOf -> Osysharp.CustomFields.Answering.DayOf
+Osysharp.CustomFields.DayShape -> Osysharp.CustomFields.Answering.DayShape
+Osysharp.CustomFields.FieldNameProblem -> Osysharp.CustomFields.CustomField.NameProblem
+Osysharp.CustomFields.FieldWord -> Osysharp.CustomFields.CustomField.WordOf
+Osysharp.CustomFields.FillField -> Osysharp.CustomFields.CustomField.Fill
+Osysharp.CustomFields.FormSpecs -> Osysharp.CustomFields.Answering.Questions
+Osysharp.CustomFields.FreeKey -> Osysharp.CustomFields.CustomField.FreeKey
+Osysharp.CustomFields.InSlot -> Osysharp.CustomFields.Answering.InSlot
+Osysharp.CustomFields.IsChoosable -> Osysharp.CustomFields.FieldForm.IsChoosable
+Osysharp.CustomFields.KeyShape -> Osysharp.CustomFields.Answering.KeyShape
+Osysharp.CustomFields.KindLine -> Osysharp.CustomFields.CustomField.KindLine
+Osysharp.CustomFields.MaxChips -> Osysharp.CustomFields.Answering.MaxChips
+Osysharp.CustomFields.Normalised -> Osysharp.CustomFields.Answering.Normalised
+Osysharp.CustomFields.NumberShape -> Osysharp.CustomFields.Answering.NumberShape
+Osysharp.CustomFields.OptionsIn -> Osysharp.CustomFields.Answering.OptionsIn
+Osysharp.CustomFields.Padded -> Osysharp.CustomFields.Answering.Padded
+Osysharp.CustomFields.Quoted -> Osysharp.CustomFields.CustomField.Quoted
+Osysharp.CustomFields.SameAnswer -> Osysharp.CustomFields.Answering.SameAnswer
+Osysharp.CustomFields.SetField -> Osysharp.CustomFields.CustomField.SetValue
+Osysharp.CustomFields.ShownAnswer -> Osysharp.CustomFields.Answering.ShownAnswer
+Osysharp.CustomFields.ShownFields -> Osysharp.CustomFields.Answering.ShownFields
+Osysharp.CustomFields.SlotProblem -> Osysharp.CustomFields.Answering.SlotProblem
+Osysharp.CustomFields.SlotsOf -> Osysharp.CustomFields.Answering.SlotsOf
+Osysharp.CustomFields.SpecOf -> Osysharp.CustomFields.CustomField.AsSpec
+Osysharp.CustomFields.UseLine -> Osysharp.CustomFields.CustomField.UseLine

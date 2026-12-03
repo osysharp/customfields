@@ -1,0 +1,35 @@
+namespace Osysharp.CustomFields;
+
+/// HOW THE APP KEEPS ONE KIND OF RECORD'S ANSWERS — one class per kind of record, found without being listed
+/// (`App.Implementations<IFieldRecords>()`), so the kit's editor writes an answer to any record the app keeps fields on.
+/// Most records need nothing but which reference an answer carries, and say it with `FieldRecords` (below):
+///
+///     public class GuestFields : FieldRecords<GuestField, GuestFieldValue, Guest> {
+///       public GuestFields() : base(v => v.Guest, g => new GuestFieldValue { Guest = g }) { }
+///     }
+///
+/// A record that writes a history line or tells an automation when an answer changes implements the contract itself:
+///
+///     public class GuestFields : IFieldRecords {
+///       public bool Holds(CustomField field) => field is GuestField;
+///       public FieldValue? AnswerOf(Guid record, CustomField field) =>
+///         GuestFieldValue.FirstOrDefault(v => v.Guest.Id == record && v.Field == field);
+///       public FieldValue NewAnswer(Guid record, CustomField field) =>
+///         new GuestFieldValue { Guest = Guest.Single(g => g.Id == record), Field = field };
+///       public string LastChangedBy(Guid record) => "Someone";
+///       public void Changed(Guid record, CustomField field, string before, string after) { }
+///     }
+///
+/// ⚑ EVERY READ AND WRITE HERE IS THE CALLER'S, under the app's own rules on its value type — the kit grants nothing.
+public interface IFieldRecords {
+  /// Is `field` one of this kind of record's — `field is GuestField`.
+  bool Holds(CustomField field);
+  /// The answer `record` holds to `field`, or null.
+  FieldValue? AnswerOf(Guid record, CustomField field);
+  /// A new answer of the app's own type, on `record` (the kit sets its value).
+  FieldValue NewAnswer(Guid record, CustomField field);
+  /// Who made the latest change to a field on `record` — what a refusal names ("Someone" when the app keeps no history).
+  string LastChangedBy(Guid record);
+  /// A change was written — the place for a history line, or telling an automation.
+  void Changed(Guid record, CustomField field, string before, string after);
+}

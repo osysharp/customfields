@@ -1,0 +1,7 @@
+namespace Osysharp.CustomFields;
+
+/// How many records hold an answer to a field — what the settings page says next to it.
+public class FieldUse {
+  public Guid Field;
+  public int Count;
+}

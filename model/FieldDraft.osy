@@ -1,0 +1,12 @@
+namespace Osysharp.CustomFields;
+
+/// A field as the settings page's "Add a field" dialog fills it in, before there is one — handed to the app, which makes
+/// one of its own type with it (`new GuestField().Fill(draft, position)`).
+public class FieldDraft {
+  public string Name = "";
+  public FieldKind Kind = FieldKind.Text;
+  public string Options = "";
+  public string Hint = "";
+  public bool Public = false;
+  public bool Required = false;
+}

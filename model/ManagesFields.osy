@@ -1,0 +1,5 @@
+namespace Osysharp.CustomFields;
+
+/// Who defines fields and forms. Only the app knows, so the app DEFINES it (a missing definition is a compile error
+/// naming it): `policy ManagesFields => IsAdmin;`.
+policy ManagesFields;

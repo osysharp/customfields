@@ -1,0 +1,65 @@
+namespace Osysharp.CustomFields;
+
+/// A FORM — a type of request, a kind of booking — and the fields it asks: the BASE an app derives its own from
+/// (`entity TicketForm : FieldForm { bool AsksRootCause; }`), or uses as-is.
+// ⚑ ONE KEY SPACE FOR EVERY FORM: the key is what rules name a form by, and an app's forms of two kinds share the table.
+[Authority(Extensible)]
+[SuppressWarning("UNIQUE_SPANS_HIERARCHY")]
+public entity FieldForm {
+  [Required("Name the form."), MaxLength(60)] string Name;
+  [MaxLength(200)] string Description = "";
+  /// The word rules name the form by ("bug-report"). Fixed once saved (`[Immutable]`), like a field's kind: renaming the
+  /// form must not quietly stop every rule matching it.
+  [Required("Give the form a key."), Unique("Another form already has that key."), MaxLength(60), Immutable]
+  string Key;
+  /// The form a record takes when nobody chose one.
+  bool IsDefault = false;
+  int Position = 0;
+  bool Active = true;
+  invariant Regex.IsMatch(Key, Answering.KeyShape) message "A key is lower-case words joined by hyphens, like bug-report.";
+  security { allow read, create, update when ManagesFields; }
+
+  /// Whether an outside person may choose `form` — it is in use and asks them something. (A form that asks them nothing is
+  /// the team's way of sorting records, not a choice for them.) `forms.Where(f => IsChoosable(f, asked))`.
+  public bool IsChoosable(List<FieldSpec> asked) {
+    return this.Active && asked.Any(x => x.Form == this.Id && x.Public && x.Active);
+  }
+
+  // ── asking: a form's answers, checked on the server ──────────────────────────────────────────────────────────────────
+
+  /// The answers a form keeps, checked: every answer is to a field this form asks this person (refused otherwise —
+  /// nothing the browser sends is taken on trust), an answer the form's conditions hide is dropped, a required question
+  /// left empty is refused naming it, and every answer must be one its kind accepts. All problems are said at once.
+  /// `form` none: a record that asks nothing beyond its own columns. `outside`: an outside person's own form (only what
+  /// they are asked, and the required ones enforced).
+  public static List<FieldAnswer> Checked(FieldForm? form, List<FieldAnswer> given, bool outside) {
+    var said = given.Where(a => a.Value.Trim() != "").ToList();
+    if (form == null) {
+      if (said.Count > 0) { throw new ValidationException("This form asks nothing more. Reload the page and send it again."); }
+      return new List<FieldAnswer>();
+    }
+    var formId = form.Id;
+    var onForm = Answering.Questions(formId);
+    foreach (var a in said) {
+      if (!onForm.Any(x => x.Id == a.Field && x.Active && (!outside || x.Public))) {
+        throw new ValidationException("The form “" + form.Name + "” does not ask that any more. Reload the page and send it again.");
+      }
+    }
+    var shown = Answering.ShownFields(onForm, given, outside);
+    var problems = new List<string>();
+    var kept = new List<FieldAnswer>();
+    foreach (var x in onForm) {
+      if (!shown.Contains(x.Id)) { continue; }
+      var v = Answering.AnswerTo(given, x.Id).Trim();
+      if (v == "") {
+        if (outside && x.Required) { problems.Add(x.Name + " needs an answer."); }
+        continue;
+      }
+      var problem = Answering.AnswerProblem(x, v);
+      if (problem != "") { problems.Add(problem); continue; }
+      kept.Add(new FieldAnswer { Field = x.Id, Value = Answering.Normalised(x, v) });
+    }
+    if (problems.Count > 0) { throw new ValidationException(string.Join(" ", problems)); }
+    return kept;
+  }
+}

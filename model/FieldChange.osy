@@ -1,0 +1,9 @@
+namespace Osysharp.CustomFields;
+
+/// One change a person made to one record's field: the answer they wrote, and the answer the page showed them ("" for
+/// none) — so a colleague's change in between is caught, by name.
+public class FieldChange {
+  public Guid Field;
+  public string Value = "";
+  public string Expected = "";
+}

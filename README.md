@@ -10,7 +10,7 @@ before anything is kept. Each answer also holds its field's kind on every write,
 
 ```osy
 // app.osy
-use Osysharp.CustomFields@1;
+use Osysharp.CustomFields@2;
 ```
 
 ## Use it
@@ -70,7 +70,7 @@ component FieldsSettings() {
   live var fields = GuestField.OrderBy(f => f.Position).ToList();
   live var used = GuestFieldValue.Where(v => v.Value != "").GroupBy(v => v.Field.Id)
     .Select(g => new FieldUse { Field = g.Key, Count = g.Count() }).ToList();
-  CustomField AddGuestField(FieldDraft d) => FillField(new GuestField(), d, fields.Count);
+  CustomField AddGuestField(FieldDraft d) => new GuestField().Fill(d, fields.Count);
   render {
     SettingsPage("Fields") {
       FieldListSection(fields, AddGuestField, used, title: "Guest fields", record: "guest", records: "guests");
@@ -85,7 +85,7 @@ component FieldsSettings() {
 A form is a kind of request, a type of booking, a kind of application. It asks some of the fields, in its own order, and
 each question can be shown on one condition: "show it when *Did you see an error?* is *yes*". Derive your own form type,
 or use `FieldForm` as it is. `FormSection` edits one form on your settings page, and anything you add inside its body
-(`{ … }`) appears under its key. `Checked(form, answers, outside: true)` is what your server function runs on an
+(`{ … }`) appears under its key. `FieldForm.Checked(form, answers, outside: true)` is what your server function runs on an
 outside person's answers. It refuses an answer to anything the form does not ask them, drops what a condition hides,
 and names every required question left empty.
 
@@ -130,10 +130,10 @@ entity GuestFieldValue : FieldValue { [Required, DataSubject] Guest Guest; … }
 
 | | |
 |---|---|
-| `SetField(record, field, value, expected)` | answer, change or clear one field, checked, written through your `IFieldRecords` |
-| `Checked(form, answers, outside)` · `CheckedChange(field, before, value, expected)` | the server's checks |
-| `ShownFields(onForm, answers, outside)` · `AnswerProblem(spec, value)` · `Normalised(spec, value)` · `ShownAnswer(kind, value)` | the rules, both sides |
-| `FormSpecs()` · `SpecOf(field)` · `FillField(field, draft, position)` · `FieldNameProblem(name, self, siblings)` | |
+| `CustomField.SetValue(record, field, value, expected)` | answer, change or clear one field, checked, written through your `IFieldRecords` |
+| `FieldForm.Checked(form, answers, outside)` · `field.CheckedChange(before, value, expected)` | the server's checks |
+| `Answering.ShownFields(onForm, answers, outside)` · `Answering.AnswerProblem(spec, value)` · `Answering.Normalised(spec, value)` · `Answering.ShownAnswer(kind, value)` | the rules, both sides |
+| `Answering.Questions()` · `field.AsSpec()` · `field.Fill(draft, position)` · `CustomField.NameProblem(name, self, siblings)` | |
 | `Question` · `Choices` · `FieldRow` · `RecordFields` · `FieldAnswerLines` | the controls and the editor |
 | `FieldListSection` · `FormSection` · `ConditionEditor` | the settings sections |
 
@@ -157,10 +157,10 @@ using FieldsKitTests;
 [Test(Studio)]
 void a_question_on_a_condition_shows_only_once_the_earlier_answer_says_so() {
   runas (Cleo) {
-    var portrait = FormSpecs().Where(x => x.Form == KindId("portrait")).ToList();
-    Assert.Equal(1, ShownFields(portrait, new List<FieldAnswer>(), true).Count);
-    Assert.Equal(1, ShownFields(portrait, [Said("For a business?", "no")], true).Count);
-    Assert.Equal(2, ShownFields(portrait, [Said("For a business?", "Yes")], true).Count);
+    var portrait = Answering.Questions().Where(x => x.Form == KindId("portrait")).ToList();
+    Assert.Equal(1, Answering.ShownFields(portrait, new List<FieldAnswer>(), true).Count);
+    Assert.Equal(1, Answering.ShownFields(portrait, [Said("For a business?", "no")], true).Count);
+    Assert.Equal(2, Answering.ShownFields(portrait, [Said("For a business?", "Yes")], true).Count);
   }
 }
 ```
@@ -175,23 +175,23 @@ using FieldsKitTests;
 [Test(Studio)]
 void every_kind_says_what_is_wrong_in_words_and_keeps_one_spelling() {
   var guests = new FieldSpec { Name = "Guests", Kind = FieldKind.Number };
-  Assert.Equal("Guests takes a number, like 42 or 3.5.", AnswerProblem(guests, "forty"));
-  Assert.Equal("", AnswerProblem(guests, " 120 "));
-  Assert.Equal("120", Normalised(guests, " 120 "));
+  Assert.Equal("Guests takes a number, like 42 or 3.5.", Answering.AnswerProblem(guests, "forty"));
+  Assert.Equal("", Answering.AnswerProblem(guests, " 120 "));
+  Assert.Equal("120", Answering.Normalised(guests, " 120 "));
   var on = new FieldSpec { Name = "Shoot on", Kind = FieldKind.Date };
-  Assert.Equal("Shoot on takes a date, like 2026-10-02.", AnswerProblem(on, "2026-02-30"));
-  Assert.Equal("2028-02-29", Normalised(on, "2028-02-29"));
-  Assert.Equal("29 Feb 2028", ShownAnswer(FieldKind.Date, "2028-02-29"));
+  Assert.Equal("Shoot on takes a date, like 2026-10-02.", Answering.AnswerProblem(on, "2026-02-30"));
+  Assert.Equal("2028-02-29", Answering.Normalised(on, "2028-02-29"));
+  Assert.Equal("29 Feb 2028", Answering.ShownAnswer(FieldKind.Date, "2028-02-29"));
   var lens = new FieldSpec { Name = "Lens", Kind = FieldKind.Choice, Options = "35mm\n50mm\n85mm" };
-  Assert.Equal("Lens is one of: 35mm, 50mm, 85mm.", AnswerProblem(lens, "24mm"));
-  Assert.Equal("85mm", Normalised(lens, "85MM"));
+  Assert.Equal("Lens is one of: 35mm, 50mm, 85mm.", Answering.AnswerProblem(lens, "24mm"));
+  Assert.Equal("85mm", Answering.Normalised(lens, "85MM"));
   var yes = new FieldSpec { Name = "Deposit paid", Kind = FieldKind.YesNo };
-  Assert.Equal("Deposit paid is yes or no.", AnswerProblem(yes, "maybe"));
-  Assert.Equal("yes", Normalised(yes, "Yes"));
-  Assert.Equal("order-number", FieldWord(" Order Number "));
+  Assert.Equal("Deposit paid is yes or no.", Answering.AnswerProblem(yes, "maybe"));
+  Assert.Equal("yes", Answering.Normalised(yes, "Yes"));
+  Assert.Equal("order-number", CustomField.WordOf(" Order Number "));
   // A field nobody answered says nothing about answers — an empty FirstOrDefault of a count is 0, not null.
-  Assert.Equal("", UseLine(new List<FieldUse>(), Guid.NewGuid(), "booking", "bookings"));
-  Assert.Equal(" · answered on 2 bookings", UseLine([new FieldUse { Field = Guid.Empty, Count = 2 }], Guid.Empty, "booking", "bookings"));
+  Assert.Equal("", CustomField.UseLine(new List<FieldUse>(), Guid.NewGuid(), "booking", "bookings"));
+  Assert.Equal(" · answered on 2 bookings", CustomField.UseLine([new FieldUse { Field = Guid.Empty, Count = 2 }], Guid.Empty, "booking", "bookings"));
 }
 ```
 

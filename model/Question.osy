@@ -1,0 +1,36 @@
+namespace Osysharp.CustomFields;
+
+using Osysharp.Ui;
+
+// FIELDS ON SCREEN — one question as a form asks it, a record's fields as the team reads and edits them, and what a form
+// keeps while a person fills it. The rules are `Answering`'s and the entities'; these only draw them.
+
+/// ONE QUESTION, in the control its kind wants: a line for text and numbers, the native date picker for a date (it
+/// writes the "2026-10-02" a date is kept as), a menu of the options for a long choice, buttons for a short one and for
+/// Yes/No. The answer is bound text — the caller's own list element, so the question writes straight into it.
+/// `optional`: the field may be left empty (says so in the box); `error`: what was wrong with the last attempt, under it.
+[Composable]
+public component Question(FieldSpec f, Binding<string> value, bool optional = true, string error = "", Action onEnter = null,
+                          string label = "") {
+  render {
+    Stack(gap: 1) {
+      if (f.Kind == FieldKind.YesNo || (f.Kind == FieldKind.Choice && Answering.OptionsIn(f.Options).Count <= Answering.MaxChips)) {
+        Choices(label != "" ? label : f.Name, value: value, options: f.Kind == FieldKind.YesNo ? ["yes", "no"] : Answering.OptionsIn(f.Options), optional: optional);
+      } else if (f.Kind == FieldKind.Choice) {
+        // A long list is a menu. ⚠ Its trigger is empty for an answer not given yet: the Dropdown shows its placeholder
+        //   for null, and a text answer starts as "".
+        Dropdown(label != "" ? label : f.Name, value: value, options: Answering.OptionsIn(f.Options).ToArray(), placeholder: optional ? "Optional — choose one" : "Choose one") { o => Text(o); }
+      } else if (f.Kind == FieldKind.Date) {
+        Field(label != "" ? label : f.Name, value: value, type: "date", hint: f.Hint, error: error, onEnter: onEnter);
+      } else {
+        Field(label != "" ? label : f.Name, value: value, placeholder: f.Kind == FieldKind.Number ? (optional ? "Optional — a number" : "A number") : (optional ? "Optional" : ""),
+              hint: f.Hint, error: error, onEnter: onEnter);
+      }
+      // A menu says its hint and its error under it, as a line does under its box.
+      if (f.Kind == FieldKind.Choice || f.Kind == FieldKind.YesNo) {
+        if (error != "") { Text(error, fontSize: FontSize.Caption, color: Colors.Danger); }
+        else if (f.Hint != "") { Text(f.Hint, fontSize: FontSize.Caption, color: Colors.TextMuted); }
+      }
+    }
+  }
+}

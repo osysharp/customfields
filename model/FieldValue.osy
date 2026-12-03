@@ -1,0 +1,30 @@
+namespace Osysharp.CustomFields;
+
+/// One record's answer to one field, as the text its kind writes (`Answering.Normalised`): a choice's own option, "yes" or "no", a
+/// number, a date as "2026-10-02". Empty: answered once and since cleared. The BASE an app derives one value type from
+/// per kind of record, carrying the reference to it:
+///
+///     [Unique(Ticket, Field), PersonalData(TicketAnswers, OnErasure.DeleteRow)]
+///     entity TicketFieldValue : FieldValue { [Required, DataSubject] Ticket Ticket; security { … } }
+///
+/// ⚑ THE APP STATES ITS SECURITY, and it is the record's: grants are written over that reference, never here.
+/// ⚑ AN ANSWER IS THE KIND ITS FIELD SAYS, ON EVERY WRITE. These rules read the field through the answer's `[Required]`
+///   reference, so they hold for a form, an edit, an import — and an outside person writing a row directly, which no
+///   function sees. `Answering.AnswerProblem` checks the same shapes first, from the same consts, in words; these are the guarantee.
+/// ⚑ AN ANSWER CAN BE ABOUT A PERSON, so it is classified personal. A value is kept by its record's app, so the app's
+///   subtype says which category it is held under and whose it is (`[PersonalData]` + `[DataSubject]`); the value is
+///   inherited, so an erasure that should take it says `OnErasure.DeleteRow`.
+[Authority(Extensible)]
+public entity FieldValue {
+  [Required] CustomField Field;
+  [Classification(Personal.Content), MaxLength(1000)] string Value = "";
+  invariant Value == "" || Regex.IsMatch(Value, Answering.NumberShape) when Field.Kind == FieldKind.Number
+    message "That answer is not a number, like 42 or 3.5.";
+  invariant Value == "" || Value == "yes" || Value == "no" when Field.Kind == FieldKind.YesNo
+    message "That answer is not yes or no.";
+  invariant Value == "" || Regex.IsMatch(Value, Answering.DayShape) when Field.Kind == FieldKind.Date
+    message "That answer is not a date written like 2026-10-02.";
+  invariant Value == "" || Field.Options.Split("\n").Any(o => o.Trim() == Value) when Field.Kind == FieldKind.Choice
+    message "That answer is not one of the field's options.";
+  security { allow read when ManagesFields; }
+}

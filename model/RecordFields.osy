@@ -1,0 +1,25 @@
+namespace Osysharp.CustomFields;
+
+using Osysharp.Ui;
+
+/// A RECORD'S FIELDS — every field in use, in order, each edited in place (`FieldRow`), then any retired field `record`
+/// still holds an answer to, so nothing it was told drops out of sight. A record type with no fields yet shows nothing —
+/// except to whoever defines them (`definer`), who is told where they are made (`whereMade`).
+[Composable]
+public component RecordFields(Guid record, List<FieldSpec> fields, List<FieldAnswer> held,
+                              string title = "Fields", bool definer = false, string whereMade = "", bool readOnly = false) {
+  render {
+    if (fields.Count > 0 || definer) {
+      Stack(gap: 2, role: UiRole.Region, label: title) {
+        SectionLabel(title);
+        if (fields.Count == 0) {
+          Text(whereMade != "" ? "No fields yet — they are added on " + whereMade + "." : "No fields yet.",
+               fontSize: FontSize.Caption, color: Colors.TextMuted);
+        }
+        foreach (var f in fields) {
+          if (f.Active || Answering.AnswerTo(held, f.Id) != "") { FieldRow(record, f, Answering.AnswerTo(held, f.Id), readOnly: readOnly); }
+        }
+      }
+    }
+  }
+}

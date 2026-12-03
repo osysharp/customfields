@@ -1,0 +1,317 @@
+# restructure.plan — Osysharp.CustomFields
+# Written by `osy restructure --plan`. It changes no source: review it in a diff, then choose
+#   a home: add `pin <Name> -> <Type>` under "pins";
+#   a name: edit the third column of its line in the rename list;
+#   a class or an actor stays a type where it is: add `keep <Name>` under "pins";
+#   a narrower member: add `private <Name>` or `internal <Name>` under "pins" (the tool never narrows by itself).
+# Run `osy restructure --plan` again: it keeps your lines and checks each one.
+# `osy restructure --apply` moves exactly the rows below, and refuses a plan the code no longer gives.
+#
+# folder: the whole package
+# 55 declarations: 32 given a home (7 as instance members, 0 beside their type), 0 tied, 1 with no home, 22 stay.
+# names: 6 renamed, 0 need a name, 26 keep theirs.
+
+## dependents — 1 project uses the package: read for what they name, rewritten by --apply, checked and tested with it
+../../Apps/harbour      app
+
+## docs — 2 pages read, 9 osy samples: rewritten by --apply through the same map; a part of a sample that does not parse is left as it is
+../../Docs/reference/ui/fields-kit.md
+README.md
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/fields-kit.md:54
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/fields-kit.md:63
+# left untouched, does not parse as Osy#: README.md:12
+
+## prose that may name a moved declaration — bare words, not rewritten: read each, and rewrite the ones that mean it
+# ../../Apps/harbour/locales/ar.Osysharp.Fields.osy:101: ConditionProblem
+# ../../Apps/harbour/locales/ar.Osysharp.Fields.osy:103: ConditionProblem
+# ../../Apps/harbour/locales/ar.Osysharp.Fields.osy:105: ConditionProblem
+# ../../Apps/harbour/locales/ar.Osysharp.Fields.osy:10: AnswerProblem
+# ../../Apps/harbour/locales/ar.Osysharp.Fields.osy:12: AnswerProblem
+# ../../Apps/harbour/locales/ar.Osysharp.Fields.osy:14: AnswerProblem
+# ../../Apps/harbour/locales/ar.Osysharp.Fields.osy:16: AnswerProblem
+# ../../Apps/harbour/locales/ar.Osysharp.Fields.osy:18: AnswerProblem
+# ../../Apps/harbour/locales/ar.Osysharp.Fields.osy:20: AnswerProblem
+# ../../Apps/harbour/locales/ar.Osysharp.Fields.osy:211: FieldNameProblem
+# ../../Apps/harbour/locales/ar.Osysharp.Fields.osy:212: FieldNameProblem
+# ../../Apps/harbour/locales/ar.Osysharp.Fields.osy:213: FieldNameProblem
+# ../../Apps/harbour/locales/ar.Osysharp.Fields.osy:215: FieldNameProblem
+# ../../Apps/harbour/locales/ar.Osysharp.Fields.osy:216: FieldNameProblem
+# ../../Apps/harbour/locales/ar.Osysharp.Fields.osy:22: AnswerProblem
+# ../../Apps/harbour/locales/ar.Osysharp.Fields.osy:24: AnswerProblem
+# ../../Apps/harbour/locales/ar.Osysharp.Fields.osy:26: AnswerProblem
+# ../../Apps/harbour/locales/ar.Osysharp.Fields.osy:29: Checked
+# ../../Apps/harbour/locales/ar.Osysharp.Fields.osy:306: KindLine
+# ../../Apps/harbour/locales/ar.Osysharp.Fields.osy:307: KindLine
+# ../../Apps/harbour/locales/ar.Osysharp.Fields.osy:309: KindLine
+# ../../Apps/harbour/locales/ar.Osysharp.Fields.osy:30: Checked
+# ../../Apps/harbour/locales/ar.Osysharp.Fields.osy:311: KindLine
+# ../../Apps/harbour/locales/ar.Osysharp.Fields.osy:313: KindLine
+# ../../Apps/harbour/locales/ar.Osysharp.Fields.osy:315: KindLine
+# ../../Apps/harbour/locales/ar.Osysharp.Fields.osy:317: KindLine
+# ../../Apps/harbour/locales/ar.Osysharp.Fields.osy:34: Checked
+# ../../Apps/harbour/locales/ar.Osysharp.Fields.osy:38: CheckedChange
+# ../../Apps/harbour/locales/ar.Osysharp.Fields.osy:39: CheckedChange
+# ../../Apps/harbour/locales/ar.Osysharp.Fields.osy:420: SetField
+# ../../Apps/harbour/locales/ar.Osysharp.Fields.osy:421: SetField
+# ../../Apps/harbour/locales/ar.Osysharp.Fields.osy:424: SetField
+# ../../Apps/harbour/locales/ar.Osysharp.Fields.osy:429: ShownAnswer
+# ../../Apps/harbour/locales/ar.Osysharp.Fields.osy:42: CheckedChange
+# ../../Apps/harbour/locales/ar.Osysharp.Fields.osy:430: ShownAnswer
+# ../../Apps/harbour/locales/ar.Osysharp.Fields.osy:431: ShownAnswer
+# ../../Apps/harbour/locales/ar.Osysharp.Fields.osy:434: ShownAnswer
+# ../../Apps/harbour/locales/ar.Osysharp.Fields.osy:435: ShownAnswer
+# ../../Apps/harbour/locales/ar.Osysharp.Fields.osy:439: SlotProblem
+# ../../Apps/harbour/locales/ar.Osysharp.Fields.osy:440: SlotProblem
+# ../../Apps/harbour/locales/ar.Osysharp.Fields.osy:441: SlotProblem
+# ../../Apps/harbour/locales/ar.Osysharp.Fields.osy:444: UseLine
+# ../../Apps/harbour/locales/ar.Osysharp.Fields.osy:445: UseLine
+# ../../Apps/harbour/locales/ar.Osysharp.Fields.osy:447: UseLine
+# ../../Apps/harbour/locales/ar.Osysharp.Fields.osy:45: CheckedChange
+# ../../Apps/harbour/locales/ar.Osysharp.Fields.osy:49: CheckedChange
+# ../../Apps/harbour/locales/ar.Osysharp.Fields.osy:77: ConditionLine
+# ../../Apps/harbour/locales/ar.Osysharp.Fields.osy:78: ConditionLine
+# ../../Apps/harbour/locales/ar.Osysharp.Fields.osy:79: ConditionLine
+# ../../Apps/harbour/locales/ar.Osysharp.Fields.osy:7: AnswerProblem
+# ../../Apps/harbour/locales/ar.Osysharp.Fields.osy:81: ConditionLine
+# ../../Apps/harbour/locales/ar.Osysharp.Fields.osy:83: ConditionLine
+# ../../Apps/harbour/locales/ar.Osysharp.Fields.osy:86: ConditionProblem
+# ../../Apps/harbour/locales/ar.Osysharp.Fields.osy:87: ConditionProblem
+# ../../Apps/harbour/locales/ar.Osysharp.Fields.osy:89: ConditionProblem
+# ../../Apps/harbour/locales/ar.Osysharp.Fields.osy:8: AnswerProblem
+# ../../Apps/harbour/locales/ar.Osysharp.Fields.osy:91: ConditionProblem
+# ../../Apps/harbour/locales/ar.Osysharp.Fields.osy:93: ConditionProblem
+# ../../Apps/harbour/locales/ar.Osysharp.Fields.osy:95: ConditionProblem
+# ../../Apps/harbour/locales/ar.Osysharp.Fields.osy:97: ConditionProblem
+# ../../Apps/harbour/locales/ar.Osysharp.Fields.osy:99: ConditionProblem
+# ../../Apps/harbour/locales/ar.osy:718: Quoted
+# ../../Apps/harbour/locales/ar.osy:726: Quoted
+# ../../Apps/harbour/locales/ar.osy:730: Quoted
+# ../../Apps/harbour/locales/sv.Osysharp.Fields.osy:101: ConditionProblem
+# ../../Apps/harbour/locales/sv.Osysharp.Fields.osy:103: ConditionProblem
+# ../../Apps/harbour/locales/sv.Osysharp.Fields.osy:105: ConditionProblem
+# ../../Apps/harbour/locales/sv.Osysharp.Fields.osy:10: AnswerProblem
+# ../../Apps/harbour/locales/sv.Osysharp.Fields.osy:12: AnswerProblem
+# ../../Apps/harbour/locales/sv.Osysharp.Fields.osy:14: AnswerProblem
+# ../../Apps/harbour/locales/sv.Osysharp.Fields.osy:16: AnswerProblem
+# ../../Apps/harbour/locales/sv.Osysharp.Fields.osy:18: AnswerProblem
+# ../../Apps/harbour/locales/sv.Osysharp.Fields.osy:20: AnswerProblem
+# ../../Apps/harbour/locales/sv.Osysharp.Fields.osy:211: FieldNameProblem
+# ../../Apps/harbour/locales/sv.Osysharp.Fields.osy:212: FieldNameProblem
+# ../../Apps/harbour/locales/sv.Osysharp.Fields.osy:213: FieldNameProblem
+# ../../Apps/harbour/locales/sv.Osysharp.Fields.osy:215: FieldNameProblem
+# ../../Apps/harbour/locales/sv.Osysharp.Fields.osy:216: FieldNameProblem
+# ../../Apps/harbour/locales/sv.Osysharp.Fields.osy:22: AnswerProblem
+# ../../Apps/harbour/locales/sv.Osysharp.Fields.osy:24: AnswerProblem
+# ../../Apps/harbour/locales/sv.Osysharp.Fields.osy:26: AnswerProblem
+# ../../Apps/harbour/locales/sv.Osysharp.Fields.osy:29: Checked
+# ../../Apps/harbour/locales/sv.Osysharp.Fields.osy:306: KindLine
+# ../../Apps/harbour/locales/sv.Osysharp.Fields.osy:307: KindLine
+# ../../Apps/harbour/locales/sv.Osysharp.Fields.osy:309: KindLine
+# ../../Apps/harbour/locales/sv.Osysharp.Fields.osy:30: Checked
+# ../../Apps/harbour/locales/sv.Osysharp.Fields.osy:311: KindLine
+# ../../Apps/harbour/locales/sv.Osysharp.Fields.osy:313: KindLine
+# ../../Apps/harbour/locales/sv.Osysharp.Fields.osy:315: KindLine
+# ../../Apps/harbour/locales/sv.Osysharp.Fields.osy:317: KindLine
+# ../../Apps/harbour/locales/sv.Osysharp.Fields.osy:34: Checked
+# ../../Apps/harbour/locales/sv.Osysharp.Fields.osy:38: CheckedChange
+# ../../Apps/harbour/locales/sv.Osysharp.Fields.osy:39: CheckedChange
+# ../../Apps/harbour/locales/sv.Osysharp.Fields.osy:420: SetField
+# ../../Apps/harbour/locales/sv.Osysharp.Fields.osy:421: SetField
+# ../../Apps/harbour/locales/sv.Osysharp.Fields.osy:424: SetField
+# ../../Apps/harbour/locales/sv.Osysharp.Fields.osy:429: ShownAnswer
+# ../../Apps/harbour/locales/sv.Osysharp.Fields.osy:42: CheckedChange
+# ../../Apps/harbour/locales/sv.Osysharp.Fields.osy:430: ShownAnswer
+# ../../Apps/harbour/locales/sv.Osysharp.Fields.osy:431: ShownAnswer
+# ../../Apps/harbour/locales/sv.Osysharp.Fields.osy:434: ShownAnswer
+# ../../Apps/harbour/locales/sv.Osysharp.Fields.osy:435: ShownAnswer
+# ../../Apps/harbour/locales/sv.Osysharp.Fields.osy:439: SlotProblem
+# ../../Apps/harbour/locales/sv.Osysharp.Fields.osy:440: SlotProblem
+# ../../Apps/harbour/locales/sv.Osysharp.Fields.osy:441: SlotProblem
+# ../../Apps/harbour/locales/sv.Osysharp.Fields.osy:444: UseLine
+# ../../Apps/harbour/locales/sv.Osysharp.Fields.osy:445: UseLine
+# ../../Apps/harbour/locales/sv.Osysharp.Fields.osy:447: UseLine
+# ../../Apps/harbour/locales/sv.Osysharp.Fields.osy:45: CheckedChange
+# ../../Apps/harbour/locales/sv.Osysharp.Fields.osy:49: CheckedChange
+# ../../Apps/harbour/locales/sv.Osysharp.Fields.osy:77: ConditionLine
+# ../../Apps/harbour/locales/sv.Osysharp.Fields.osy:78: ConditionLine
+# ../../Apps/harbour/locales/sv.Osysharp.Fields.osy:79: ConditionLine
+# ../../Apps/harbour/locales/sv.Osysharp.Fields.osy:7: AnswerProblem
+# ../../Apps/harbour/locales/sv.Osysharp.Fields.osy:81: ConditionLine
+# ../../Apps/harbour/locales/sv.Osysharp.Fields.osy:83: ConditionLine
+# ../../Apps/harbour/locales/sv.Osysharp.Fields.osy:86: ConditionProblem
+# ../../Apps/harbour/locales/sv.Osysharp.Fields.osy:87: ConditionProblem
+# ../../Apps/harbour/locales/sv.Osysharp.Fields.osy:89: ConditionProblem
+# ../../Apps/harbour/locales/sv.Osysharp.Fields.osy:8: AnswerProblem
+# ../../Apps/harbour/locales/sv.Osysharp.Fields.osy:91: ConditionProblem
+# ../../Apps/harbour/locales/sv.Osysharp.Fields.osy:93: ConditionProblem
+# ../../Apps/harbour/locales/sv.Osysharp.Fields.osy:95: ConditionProblem
+# ../../Apps/harbour/locales/sv.Osysharp.Fields.osy:97: ConditionProblem
+# ../../Apps/harbour/locales/sv.Osysharp.Fields.osy:99: ConditionProblem
+# ../../Apps/harbour/locales/sv.osy:718: Quoted
+# ../../Apps/harbour/locales/sv.osy:726: Quoted
+# ../../Apps/harbour/locales/sv.osy:730: Quoted
+# ../../Docs/reference/ui/fields-kit.md:14: AnswerProblem
+# ../../Docs/reference/ui/fields-kit.md:14: Checked
+# ../../Docs/reference/ui/fields-kit.md:14: CheckedChange
+# ../../Docs/reference/ui/fields-kit.md:14: Normalised
+# ../../Docs/reference/ui/fields-kit.md:14: SetField
+# ../../Docs/reference/ui/fields-kit.md:14: ShownFields
+# ../../Docs/reference/ui/fields-kit.md:15: FieldNameProblem
+# ../../Docs/reference/ui/fields-kit.md:15: FillField
+# ../../Docs/reference/ui/fields-kit.md:15: FormSpecs
+# ../../Docs/reference/ui/fields-kit.md:15: ShownAnswer
+# README.md:101: Checked
+
+## homes — name, kind, home, as; why; how many references name it
+AnswerProblem           function  -> Answering           static              # pinned · 11 references in 5 files
+AnswerTo                function  -> Answering           static              # pinned · 9 references in 5 files
+AnswersBySlot           function  -> Answering           static              # pinned · 2 references in 2 files
+Checked                 function  -> FieldForm           static              # names it most · 3 references in 2 files
+CheckedChange           function  -> CustomField         instance (field)    # first parameter · 1 reference in 1 file
+ConditionLine           function  -> FormField           instance (x)        # first parameter · 1 reference in 1 file
+ConditionProblem        function  -> FormField           instance (x)        # first parameter · 2 references in 1 file
+DayOf                   function  -> Answering           static              # pinned · 3 references in 1 file
+DayShape                const     -> Answering           const               # pinned · 1 reference in 1 file
+FieldNameProblem        function  -> CustomField         static              # names it most · 7 references in 2 files
+FieldWord               function  -> CustomField         static              # pinned · 3 references in 2 files
+FillField               function  -> CustomField         instance (field)    # first parameter · 6 references in 3 files
+FormSpecs               function  -> Answering           static              # pinned · 3 references in 3 files
+FreeKey                 function  -> CustomField         static              # pinned · 2 references in 2 files
+InSlot                  function  -> Answering           static              # its users · 2 references in 1 file
+IsChoosable             function  -> FieldForm           instance (form)     # first parameter · 1 reference in 1 file
+KeyShape                const     -> Answering           const               # pinned · 2 references in 2 files
+KindLine                function  -> CustomField         instance (f)        # first parameter · 1 reference in 1 file
+MaxChips                const     -> Answering           const               # pinned · 1 reference in 1 file
+Normalised              function  -> Answering           static              # pinned · 8 references in 4 files
+NumberShape             const     -> Answering           const               # pinned · 2 references in 1 file
+OptionsIn               function  -> Answering           static              # pinned · 9 references in 4 files
+Padded                  function  -> Answering           static              # pinned · 3 references in 2 files
+Quoted                  function  -> CustomField         static              # its users · 5 references in 2 files
+SameAnswer              function  -> Answering           static              # pinned · 14 references in 2 files
+SetField                function  -> CustomField         static              # names it most · 18 references in 5 files
+ShownAnswer             function  -> Answering           static              # pinned · 7 references in 5 files
+ShownFields             function  -> Answering           static              # pinned · 7 references in 5 files
+SlotProblem             function  -> Answering           static              # pinned · 5 references in 2 files
+SlotsOf                 function  -> Answering           static              # pinned · 4 references in 2 files
+SpecOf                  function  -> CustomField         instance (f)        # first parameter · 5 references in 3 files
+UseLine                 function  -> CustomField         static              # pinned · 3 references in 2 files
+
+## files — each goes to a file of its own, named after it, beside the one it leaves (the layout: a file is about one thing)
+Question                component -> model/Question.osy      # from model/Editor.osy
+Choices                 component -> model/Choices.osy       # from model/Editor.osy
+FieldAnswerLines        component -> model/FieldAnswerLines.osy # from model/Editor.osy
+FieldRow                component -> model/FieldRow.osy      # from model/Editor.osy
+RecordFields            component -> model/RecordFields.osy  # from model/Editor.osy
+ManagesFields           policy    -> model/ManagesFields.osy # from model/Fields.osy
+FieldKind               enum      -> model/FieldKind.osy     # from model/Fields.osy
+CustomField             entity    -> model/CustomField.osy   # from model/Fields.osy
+FieldForm               entity    -> model/FieldForm.osy     # from model/Fields.osy
+FormField               entity    -> model/FormField.osy     # from model/Fields.osy
+FieldValue              entity    -> model/FieldValue.osy    # from model/Fields.osy
+FieldAnswer             class     -> model/FieldAnswer.osy   # from model/Fields.osy
+FieldChange             class     -> model/FieldChange.osy   # from model/Fields.osy
+FieldUse                class     -> model/FieldUse.osy      # from model/Fields.osy
+FieldSpec               class     -> model/FieldSpec.osy     # from model/Fields.osy
+FieldDraft              class     -> model/FieldDraft.osy    # from model/Fields.osy
+FieldsInReports         class     -> model/FieldsInReports.osy # from model/Reports.osy
+FieldListSection        component -> model/FieldListSection.osy # from model/Settings.osy
+FormSection             component -> model/FormSection.osy   # from model/Settings.osy
+ConditionEditor         component -> model/ConditionEditor.osy # from model/Settings.osy
+
+## stays
+Answering               class     # a class with behaviour stays its own type
+Choices                 component # a type of its own
+ConditionEditor         component # a type of its own
+CustomField             entity    # a type of its own
+FieldAnswer             class     # kept a type of its own: your `keep` line
+FieldAnswerLines        component # a type of its own
+FieldDraft              class     # kept a type of its own: your `keep` line
+FieldForm               entity    # a type of its own
+FieldKind               enum      # an enum keeps its name and place (it may type a stored field)
+FieldListSection        component # a type of its own
+FieldRecords            class     # a class with behaviour stays its own type
+FieldRow                component # a type of its own
+FieldSpec               class     # kept a type of its own: your `keep` line
+FieldUse                class     # kept a type of its own: your `keep` line
+FieldValue              entity    # a type of its own
+FieldsInReports         class     # a class with behaviour stays its own type
+FormField               entity    # a type of its own
+FormSection             component # a type of its own
+IFieldRecords           interface # an interface stays its own type
+ManagesFields           policy    # a virtual or supplied policy is answered by its top-level name; it stays (design §2.3)
+Question                component # a type of its own
+RecordFields            component # a type of its own
+
+## ties — nothing is guessed: each stays where it is until you pin it
+
+## no home — nothing ties it to one of the folder's types; it stays
+FieldChange             class     # no references
+
+## could be instance — its first parameter is its home, but it is published by name, a saga undo calls it, it has overloads or a caller passes null, so it stays static
+
+## could be private — every reference is inside its home; the tool never narrows, a reviewer may (`private <Name>` under "pins")
+CheckedChange
+DayOf
+InSlot
+
+## pins
+pin AnswerProblem -> Answering
+pin AnswerTo -> Answering
+pin AnswersBySlot -> Answering
+pin DayOf -> Answering
+pin DayShape -> Answering
+pin FieldWord -> CustomField
+pin FormSpecs -> Answering
+pin FreeKey -> CustomField
+pin KeyShape -> Answering
+pin MaxChips -> Answering
+pin Normalised -> Answering
+pin NumberShape -> Answering
+pin OptionsIn -> Answering
+pin Padded -> Answering
+pin SameAnswer -> Answering
+pin ShownAnswer -> Answering
+pin ShownFields -> Answering
+pin SlotProblem -> Answering
+pin SlotsOf -> Answering
+pin UseLine -> CustomField
+keep FieldAnswer
+keep FieldDraft
+keep FieldSpec
+keep FieldUse
+private CheckedChange
+private DayOf
+
+## rename list — old name, the tool's proposal, the name it gets. Edit the third column to choose another.
+AnswerProblem           Answering.AnswerProblem       Answering.AnswerProblem
+AnswerTo                Answering.AnswerTo            Answering.AnswerTo
+AnswersBySlot           Answering.AnswersBySlot       Answering.AnswersBySlot
+Checked                 FieldForm.Checked             FieldForm.Checked
+CheckedChange           field.CheckedChange           field.CheckedChange
+ConditionLine           x.ConditionLine               x.ConditionLine
+ConditionProblem        x.ConditionProblem            x.ConditionProblem
+DayOf                   Answering.DayOf               Answering.DayOf
+DayShape                Answering.DayShape            Answering.DayShape
+FieldNameProblem        CustomField.NameProblem       CustomField.NameProblem
+FieldWord               CustomField.FieldWord         CustomField.WordOf            # needs a name: one word (candidate `Word`); yours
+FillField               field.FillField               field.Fill                    # yours
+FormSpecs               Answering.FormSpecs           Answering.Questions           # yours
+FreeKey                 CustomField.FreeKey           CustomField.FreeKey
+InSlot                  Answering.InSlot              Answering.InSlot
+IsChoosable             form.IsChoosable              form.IsChoosable
+KeyShape                Answering.KeyShape            Answering.KeyShape
+KindLine                f.KindLine                    f.KindLine
+MaxChips                Answering.MaxChips            Answering.MaxChips
+Normalised              Answering.Normalised          Answering.Normalised
+NumberShape             Answering.NumberShape         Answering.NumberShape
+OptionsIn               Answering.OptionsIn           Answering.OptionsIn
+Padded                  Answering.Padded              Answering.Padded
+Quoted                  CustomField.Quoted            CustomField.Quoted
+SameAnswer              Answering.SameAnswer          Answering.SameAnswer
+SetField                CustomField.SetField          CustomField.SetValue          # yours
+ShownAnswer             Answering.ShownAnswer         Answering.ShownAnswer
+ShownFields             Answering.ShownFields         Answering.ShownFields
+SlotProblem             Answering.SlotProblem         Answering.SlotProblem
+SlotsOf                 Answering.SlotsOf             Answering.SlotsOf
+SpecOf                  f.SpecOf                      f.AsSpec                      # yours
+UseLine                 CustomField.UseLine           CustomField.UseLine

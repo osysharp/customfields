@@ -114,11 +114,11 @@ public Guid BookShoot(Guid clientId, string title, Guid? kindId, List<FieldAnswe
     kind = ShootKind.FirstOrDefault(k => k.Id == kindId.Value);
     if (kind == null || !kind.Active) { throw new ValidationException("That kind of shoot is no longer offered."); }
   }
-  var kept = Checked(kind, answers, true);
+  var kept = FieldForm.Checked(kind, answers, true);
   var booking = new Booking { Client = client, Title = title, Kind = kind };
   var ids = kept.Select(a => a.Field).ToList();
   foreach (var f in BookingField.Where(x => ids.Contains(x.Id)).ToList()) {
-    new BookingFieldValue { Booking = booking, Field = f, Value = AnswerTo(kept, f.Id) };
+    new BookingFieldValue { Booking = booking, Field = f, Value = Answering.AnswerTo(kept, f.Id) };
   }
   UnitOfWork.Commit();
   return booking.Id;
@@ -136,7 +136,7 @@ public class BookingFields : IFieldRecords {
 }
 
 /// How the studio keeps what it knows about a client — which reference an answer carries, and nothing else.
-public class ClientFields : RecordFields<ClientField, ClientFieldValue, Client> {
+public class ClientFields : FieldRecords<ClientField, ClientFieldValue, Client> {
   public ClientFields() : base(v => v.Client, c => new ClientFieldValue { Client = c }) { }
 }
 
