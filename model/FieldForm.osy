@@ -39,7 +39,7 @@ public entity FieldForm {
       return new List<FieldAnswer>();
     }
     var formId = form.Id;
-    var onForm = Answering.Questions(formId);
+    var onForm = FormField.Specs(formId);
     foreach (var a in said) {
       if (!onForm.Any(x => x.Id == a.Field && x.Active && (!outside || x.Public))) {
         throw new ValidationException("The form “" + form.Name + "” does not ask that any more. Reload the page and send it again.");

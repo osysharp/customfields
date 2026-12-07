@@ -1,5 +1,10 @@
 # Osysharp.CustomFields — changes
 
+## 3.0.0
+- The fields of the forms are read from `FormField`, where the lint gap of 2.0.0 had kept the read off:
+  - `Answering.Questions(…)` → `FormField.Specs(…)`
+- A project moves when it bumps the kit: `use Osysharp.CustomFields@3;`, then the call above.
+
 ## 2.0.0
 - The generic base class `RecordFields<TField, TValue, TRecord>` is `FieldRecords<TField, TValue, TRecord>` (the component
   `RecordFields` keeps its name): `class GuestFields : FieldRecords<GuestField, GuestFieldValue, Guest>`.
@@ -31,5 +36,6 @@
   - `SpecOf(f)` → `f.AsSpec()`
   - `UseLine(…)` → `CustomField.UseLine(…)`
 - No longer public, so a project cannot call them: `CheckedChange(…)`, `DayOf(…)`. They are the package's own now.
+- Constants move: `DayShape` → `Answering.DayShape`, `KeyShape` → `Answering.KeyShape`, `MaxChips` → `Answering.MaxChips`, `NumberShape` → `Answering.NumberShape`.
 - Published tools, actions and actors keep their names: what calls them by name is unchanged.
 - A project moves when it bumps the kit: `use Osysharp.CustomFields@2;`, then the calls above.

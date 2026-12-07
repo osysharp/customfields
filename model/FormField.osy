@@ -40,4 +40,15 @@ public entity FormField {
     if (this.ShowWhen == null) { return "Always asked"; }
     return "Shown when " + this.ShowWhen.Name + " is " + (this.ShowValue == "" ? "…" : Answering.ShownAnswer(this.ShowWhen.Kind, Answering.Normalised(this.ShowWhen.AsSpec(), this.ShowValue)));
   }
+
+  /// Every field on every form, in each form's order — ONE read, for a page or the server; only `form`'s when it is given.
+  [SuppressWarning("cost-unbounded-read")]   // every field on every form — the app's form configuration, read once for a page
+  public static List<FieldSpec> Specs(Guid? form = null) {
+    return FormField.Where(x => form == null || x.Form.Id == form).OrderBy(x => x.Position).ThenBy(x => x.Field.Position)
+      .Select(x => new FieldSpec { Id = x.Field.Id, Name = x.Field.Name, Kind = x.Field.Kind, Options = x.Field.Options,
+                                   Hint = x.Field.Hint, Public = x.Field.Public, Required = x.Field.Required,
+                                   Active = x.Field.Active, Form = x.Form.Id, Position = x.Position,
+                                   ShowWhen = x.ShowWhen.Id, ShowValue = x.ShowValue })
+      .ToList();
+  }
 }
