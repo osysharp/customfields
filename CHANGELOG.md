@@ -1,5 +1,10 @@
 # Osysharp.CustomFields — changes
 
+## 4.0.0
+- Which questions a form shows is asked of the form, where the lint gap of 3.0.0 had kept it off:
+  - `Answering.ShownFields(…)` → `FieldForm.ShownFields(…)`
+- A project moves when it bumps the kit: `use Osysharp.CustomFields@4;`, then the call above.
+
 ## 3.0.0
 - The fields of the forms are read from `FormField`, where the lint gap of 2.0.0 had kept the read off:
   - `Answering.Questions(…)` → `FormField.Specs(…)`

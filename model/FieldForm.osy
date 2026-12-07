@@ -45,7 +45,7 @@ public entity FieldForm {
         throw new ValidationException("The form “" + form.Name + "” does not ask that any more. Reload the page and send it again.");
       }
     }
-    var shown = Answering.ShownFields(onForm, given, outside);
+    var shown = ShownFields(onForm, given, outside);
     var problems = new List<string>();
     var kept = new List<FieldAnswer>();
     foreach (var x in onForm) {
@@ -61,5 +61,23 @@ public entity FieldForm {
     }
     if (problems.Count > 0) { throw new ValidationException(string.Join(" ", problems)); }
     return kept;
+  }
+
+  /// The fields of a form that show, in its order, given the answers so far. A field with a condition shows only when the
+  /// field it names is itself shown (so: earlier on the form) AND answered with the condition's value — so a condition on
+  /// a later field, on a field not on the form, on a retired field or (for an outside person) on a team-only field never
+  /// shows what it guards. A retired field is never asked. `outside`: only what an outside person is asked.
+  public static List<Guid> ShownFields(List<FieldSpec> onForm, List<FieldAnswer> answers, bool outside) {
+    var shown = new List<Guid>();
+    foreach (var x in onForm) {
+      if (!x.Active) { continue; }
+      if (outside && !x.Public) { continue; }
+      if (x.ShowWhen != null) {
+        if (!shown.Contains(x.ShowWhen.Value)) { continue; }
+        if (!Answering.SameAnswer(Answering.AnswerTo(answers, x.ShowWhen.Value), x.ShowValue)) { continue; }
+      }
+      shown.Add(x.Id);
+    }
+    return shown;
   }
 }

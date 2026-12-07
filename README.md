@@ -10,7 +10,7 @@ before anything is kept. Each answer also holds its field's kind on every write,
 
 ```osy
 // app.osy
-use Osysharp.CustomFields@3;
+use Osysharp.CustomFields@4;
 ```
 
 ## Use it
@@ -132,7 +132,7 @@ entity GuestFieldValue : FieldValue { [Required, DataSubject] Guest Guest; … }
 |---|---|
 | `CustomField.SetValue(record, field, value, expected)` | answer, change or clear one field, checked, written through your `IFieldRecords` |
 | `FieldForm.Checked(form, answers, outside)` · `field.CheckedChange(before, value, expected)` | the server's checks |
-| `Answering.ShownFields(onForm, answers, outside)` · `Answering.AnswerProblem(spec, value)` · `Answering.Normalised(spec, value)` · `Answering.ShownAnswer(kind, value)` | the rules, both sides |
+| `FieldForm.ShownFields(onForm, answers, outside)` · `Answering.AnswerProblem(spec, value)` · `Answering.Normalised(spec, value)` · `Answering.ShownAnswer(kind, value)` | the rules, both sides |
 | `FormField.Specs()` · `field.AsSpec()` · `field.Fill(draft, position)` · `CustomField.NameProblem(name, self, siblings)` | |
 | `Question` · `Choices` · `FieldRow` · `RecordFields` · `FieldAnswerLines` | the controls and the editor |
 | `FieldListSection` · `FormSection` · `ConditionEditor` | the settings sections |
@@ -158,9 +158,9 @@ using FieldsKitTests;
 void a_question_on_a_condition_shows_only_once_the_earlier_answer_says_so() {
   runas (Cleo) {
     var portrait = FormField.Specs().Where(x => x.Form == KindId("portrait")).ToList();
-    Assert.Equal(1, Answering.ShownFields(portrait, new List<FieldAnswer>(), true).Count);
-    Assert.Equal(1, Answering.ShownFields(portrait, [Said("For a business?", "no")], true).Count);
-    Assert.Equal(2, Answering.ShownFields(portrait, [Said("For a business?", "Yes")], true).Count);
+    Assert.Equal(1, FieldForm.ShownFields(portrait, new List<FieldAnswer>(), true).Count);
+    Assert.Equal(1, FieldForm.ShownFields(portrait, [Said("For a business?", "no")], true).Count);
+    Assert.Equal(2, FieldForm.ShownFields(portrait, [Said("For a business?", "Yes")], true).Count);
   }
 }
 ```

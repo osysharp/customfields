@@ -54,9 +54,9 @@ FieldAnswer Said(string field, string value) => new FieldAnswer { Field = FieldI
 void a_question_on_a_condition_shows_only_once_the_earlier_answer_says_so() {
   runas (Cleo) {
     var portrait = FormField.Specs().Where(x => x.Form == KindId("portrait")).ToList();
-    Assert.Equal(1, Answering.ShownFields(portrait, new List<FieldAnswer>(), true).Count);
-    Assert.Equal(1, Answering.ShownFields(portrait, [Said("For a business?", "no")], true).Count);
-    Assert.Equal(2, Answering.ShownFields(portrait, [Said("For a business?", "Yes")], true).Count);
+    Assert.Equal(1, FieldForm.ShownFields(portrait, new List<FieldAnswer>(), true).Count);
+    Assert.Equal(1, FieldForm.ShownFields(portrait, [Said("For a business?", "no")], true).Count);
+    Assert.Equal(2, FieldForm.ShownFields(portrait, [Said("For a business?", "Yes")], true).Count);
   }
 }
 

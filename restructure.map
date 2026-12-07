@@ -27,7 +27,7 @@ Osysharp.CustomFields.Quoted -> Osysharp.CustomFields.CustomField.Quoted
 Osysharp.CustomFields.SameAnswer -> Osysharp.CustomFields.Answering.SameAnswer
 Osysharp.CustomFields.SetField -> Osysharp.CustomFields.CustomField.SetValue
 Osysharp.CustomFields.ShownAnswer -> Osysharp.CustomFields.Answering.ShownAnswer
-Osysharp.CustomFields.ShownFields -> Osysharp.CustomFields.Answering.ShownFields
+Osysharp.CustomFields.ShownFields -> Osysharp.CustomFields.FieldForm.ShownFields
 Osysharp.CustomFields.SlotProblem -> Osysharp.CustomFields.Answering.SlotProblem
 Osysharp.CustomFields.SlotsOf -> Osysharp.CustomFields.Answering.SlotsOf
 Osysharp.CustomFields.SpecOf -> Osysharp.CustomFields.CustomField.AsSpec

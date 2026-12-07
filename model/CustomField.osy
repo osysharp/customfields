@@ -12,7 +12,7 @@ using Osysharp.Ui;
 //   so a value's security IS its record's — "a guest reads the answers on their own booking" is one hop through the FK
 //   the app declared — and the kit never keys anything by a record id it cannot see behind.
 //
-// ⚑ ONE RULE, BOTH SIDES. Which questions a form shows (`Answering.ShownFields`), what is wrong with an answer (`Answering.AnswerProblem`)
+// ⚑ ONE RULE, BOTH SIDES. Which questions a form shows (`FieldForm.ShownFields`), what is wrong with an answer (`Answering.AnswerProblem`)
 //   and how it is kept (`Answering.Normalised`) are pure functions over `FieldSpec`, so a page asks them as a person types and the
 //   server asks the SAME ones before anything is kept (`FieldForm.Checked`, `CustomField.CheckedChange`), trusting nothing the browser said.
 

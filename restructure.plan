@@ -190,7 +190,7 @@ Quoted                  function  -> CustomField         static              # i
 SameAnswer              function  -> Answering           static              # pinned · 14 references in 2 files
 SetField                function  -> CustomField         static              # names it most · 18 references in 5 files
 ShownAnswer             function  -> Answering           static              # pinned · 7 references in 5 files
-ShownFields             function  -> Answering           static              # pinned · 7 references in 5 files
+ShownFields             function  -> FieldForm           static              # pinned · 7 references in 5 files
 SlotProblem             function  -> Answering           static              # pinned · 5 references in 2 files
 SlotsOf                 function  -> Answering           static              # pinned · 4 references in 2 files
 SpecOf                  function  -> CustomField         instance (f)        # first parameter · 5 references in 3 files
@@ -271,7 +271,7 @@ pin OptionsIn -> Answering
 pin Padded -> Answering
 pin SameAnswer -> Answering
 pin ShownAnswer -> Answering
-pin ShownFields -> Answering
+pin ShownFields -> FieldForm
 pin SlotProblem -> Answering
 pin SlotsOf -> Answering
 pin UseLine -> CustomField
@@ -310,7 +310,7 @@ Quoted                  CustomField.Quoted            CustomField.Quoted
 SameAnswer              Answering.SameAnswer          Answering.SameAnswer
 SetField                CustomField.SetField          CustomField.SetValue          # yours
 ShownAnswer             Answering.ShownAnswer         Answering.ShownAnswer
-ShownFields             Answering.ShownFields         Answering.ShownFields
+ShownFields             FieldForm.ShownFields         FieldForm.ShownFields
 SlotProblem             Answering.SlotProblem         Answering.SlotProblem
 SlotsOf                 Answering.SlotsOf             Answering.SlotsOf
 SpecOf                  f.SpecOf                      f.AsSpec                      # yours
