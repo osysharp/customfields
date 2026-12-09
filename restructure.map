@@ -12,7 +12,7 @@ Osysharp.CustomFields.DayShape -> Osysharp.CustomFields.Answering.DayShape
 Osysharp.CustomFields.FieldNameProblem -> Osysharp.CustomFields.CustomField.NameProblem
 Osysharp.CustomFields.FieldWord -> Osysharp.CustomFields.CustomField.WordOf
 Osysharp.CustomFields.FillField -> Osysharp.CustomFields.CustomField.Fill
-Osysharp.CustomFields.FormSpecs -> Osysharp.CustomFields.Answering.Questions
+Osysharp.CustomFields.FormSpecs -> Osysharp.CustomFields.FormField.Specs
 Osysharp.CustomFields.FreeKey -> Osysharp.CustomFields.CustomField.FreeKey
 Osysharp.CustomFields.InSlot -> Osysharp.CustomFields.Answering.InSlot
 Osysharp.CustomFields.IsChoosable -> Osysharp.CustomFields.FieldForm.IsChoosable

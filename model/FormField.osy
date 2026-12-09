@@ -8,6 +8,10 @@ using Osysharp.Ui;
 ///
 /// ⚑ THE APP STATES WHO READS ITS FORMS — `partial entity FormField { security { allow read when IsAnonymous; } }` for a
 ///   form a signed-out visitor fills.
+/// ⚑ AT MOST 2,000 ON EVERY FORM TOGETHER — the app's form configuration, read whole by a settings page (a field put on a
+///   form there joins only a read of every row until Save) and by every page that asks a form's questions. The 2,001st is
+///   refused, saying so; taking a field off a form makes room.
+[MaxRows(2000)]
 [Unique(Form, Field, "That field is already on the form.")]
 [Authority(Extensible)]
 public entity FormField {
@@ -42,7 +46,6 @@ public entity FormField {
   }
 
   /// Every field on every form, in each form's order — ONE read, for a page or the server; only `form`'s when it is given.
-  [SuppressWarning("cost-unbounded-read")]   // every field on every form — the app's form configuration, read once for a page
   public static List<FieldSpec> Specs(Guid? form = null) {
     return FormField.Where(x => form == null || x.Form.Id == form).OrderBy(x => x.Position).ThenBy(x => x.Field.Position)
       .Select(x => new FieldSpec { Id = x.Field.Id, Name = x.Field.Name, Kind = x.Field.Kind, Options = x.Field.Options,
